@@ -18,9 +18,29 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
+    tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "read_tool",
+            "description": "Read input text",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    }
+                },
+                "required": ["text"]
+            }
+        }
+    }
+]
+
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=[{"role": "user", "content": args.p}],
+        tools = tools
     )
 
     if not chat.choices or len(chat.choices) == 0:
