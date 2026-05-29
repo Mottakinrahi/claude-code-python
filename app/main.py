@@ -3,6 +3,7 @@ import os
 import sys
 
 from openai import OpenAI
+import json
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
@@ -49,9 +50,23 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    message = chat.choices[0].message
 
+    tool_calls = getattr(message, "tool_calls", None)
+ 
+    if tool_calls:
+     tool_call = tool_calls[0]
+
+     function_name = tool_call.function.name
+     arguments = json.loads(tool_call.function.arguments)
+
+     if function_name == "Read":
+        file_path = arguments["file_path"]
+
+        with open(file_path, "r", encoding="utf-8") as f:
+            print(f.read())
+    else:
+     print(message.content)
 
 if __name__ == "__main__":
     main()
