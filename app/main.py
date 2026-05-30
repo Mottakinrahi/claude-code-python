@@ -1,35 +1,35 @@
 import argparse
 import os
-import sys
 import json
+import subprocess
 from openai import OpenAI
-
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 
-import os
 
 def call_tool(name, arguments):
     if name == "Read":
-        file_path = arguments["file_path"]
-        file_path = os.path.normpath(file_path)
-
+        file_path = os.path.normpath(arguments["file_path"])
         with open(file_path, "r", encoding="utf-8") as f:
             return f.read()
 
     if name == "Write":
-        file_path = arguments["file_path"]
-        file_path = os.path.normpath(file_path)
-
+        file_path = os.path.normpath(arguments["file_path"])
         content = arguments["content"]
-
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
-
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
-
         return "File written successfully"
+
+    if name == "Bash":
+        result = subprocess.run(
+            arguments["command"],
+            shell=True,
+            capture_output=True,
+            text=True
+        )
+        return result.stdout + result.stderr
 
     return ""
 
@@ -73,6 +73,23 @@ def main():
                     "required": ["file_path", "content"]
                 }
             }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "Bash",
+                "description": "Execute a shell command",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "command": {
+                            "type": "string",
+                            "description": "The command to execute"
+                        }
+                    },
+                    "required": ["command"]
+                }
+            }
         }
     ]
 
@@ -81,7 +98,6 @@ def main():
     ]
 
     while True:
-
         response = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
@@ -89,26 +105,19 @@ def main():
         )
 
         message = response.choices[0].message
-
-        # add assistant response to memory
         messages.append(message)
 
         tool_calls = getattr(message, "tool_calls", None)
 
-        # STOP CONDITION → final answer
         if not tool_calls:
             print(message.content or "")
             return
 
-        # EXECUTE ALL TOOL CALLS
         for tool_call in tool_calls:
-
             name = tool_call.function.name
             arguments = json.loads(tool_call.function.arguments)
-
             result = call_tool(name, arguments)
 
-            # add tool result back to conversation
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
