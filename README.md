@@ -34,4 +34,23 @@ An LLM-powered coding assistant that runs an agent loop — the model can call t
    ./your_program.sh -p "your prompt"
 ```
 
+```markdown
+## How it works
+
+```
+user prompt
+    ↓
+LLM decides → tool call? → execute → feed result back → loop
+                  ↓ no
+              final answer → print → exit
+```
+
+## Submit
+
+```sh
+codecrafters submit
+```
+```
+
+
 ## How it works
