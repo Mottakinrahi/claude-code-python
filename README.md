@@ -1,34 +1,37 @@
-[![progress-banner](https://backend.codecrafters.io/progress/claude-code/7aca2bd3-b66c-4de9-9924-ab852ee39556)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# Claude Code (Python)
 
-This is a starting point for Python solutions to the
-["Build Your own Claude Code" Challenge](https://codecrafters.io/challenges/claude-code).
+My solution to the [Build Your Own Claude Code](https://codecrafters.io/challenges/claude-code) challenge on CodeCrafters.
 
-Claude Code is an AI coding assistant that uses Large Language Models (LLMs) to
-understand code and perform actions through tool calls. In this challenge,
-you'll build your own Claude Code from scratch by implementing an LLM-powered
-coding assistant.
+## What it does
 
-Along the way you'll learn about HTTP RESTful APIs, OpenAI-compatible tool
-calling, agent loop, and how to integrate multiple tools into an AI assistant.
+An LLM-powered coding assistant that runs an agent loop — the model can call tools until it has enough information to answer.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## Tools
 
-# Passing the first stage
+| Tool | Description |
+|------|-------------|
+| `Read` | Read a file from disk |
+| `Write` | Write/overwrite a file on disk |
+| `Bash` | Execute a shell command |
 
-The entry point for your `claude-code` implementation is in `app/main.py`. Study
-and uncomment the relevant code, and submit to pass the first stage:
+## Usage
 
 ```sh
-codecrafters submit
+./your_program.sh -p "Delete the old readme file."
+./your_program.sh -p "Read main.py and explain what it does"
+./your_program.sh -p "Write a hello world to output.py"
 ```
 
-# Stage 2 & beyond
+## Setup
 
-Note: This section is for stages 2 and beyond.
+1. Install [uv](https://github.com/astral-sh/uv)
+2. Set env vars:
+```sh
+   export OPENROUTER_API_KEY=your_key_here
+```
+3. Run:
+```sh
+   ./your_program.sh -p "your prompt"
+```
 
-1. Ensure you have `uv` installed locally.
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `app/main.py`.
-3. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+## How it works
